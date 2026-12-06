@@ -20,7 +20,6 @@ if (!ADMIN_PASSWORD) {
   process.exit(1);
 }
 
-// 무료 서버에서 쓸 수 있는 임시 저장 폴더
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
@@ -266,9 +265,9 @@ app.post('/api/admin/users', requireAdmin, async (req, res) => {
   const username = String(req.body?.username || '').trim();
   const password = String(req.body?.password || '');
 
-  if (!/^[a-zA-Z0-9_-]{3,30}$/.test(username)) {
+  if (!username || [...username].length > 30) {
     return res.status(400).json({
-      error: '아이디는 영문, 숫자, _, - 조합 3~30자로 입력하세요.'
+      error: '아이디는 1~30자로 입력하세요.'
     });
   }
 
@@ -337,6 +336,7 @@ app.use((err, req, res, next) => {
 });
 
 const http = require('http');
+
 http.createServer(app).listen(PORT, '0.0.0.0', () => {
   console.log(`QR CONNECT is listening on ${PORT}`);
 });
