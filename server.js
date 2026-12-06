@@ -10,15 +10,17 @@ const crypto = require('crypto');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-const DATA_DIR = process.env.DATA_DIR || '/var/data';
+
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 
-if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
-  console.error('기존 ADMIN_PASSWORD 환경변수를 확인하세요.');
+if (!ADMIN_PASSWORD) {
+  console.error('ADMIN_PASSWORD 환경변수가 설정되지 않았습니다.');
   process.exit(1);
 }
 
+// 무료 서버에서 쓸 수 있는 임시 저장 폴더
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
@@ -43,6 +45,7 @@ function getSecret() {
   if (fs.existsSync(SECRET_FILE)) {
     return fs.readFileSync(SECRET_FILE, 'utf8');
   }
+
   const secret = crypto.randomBytes(48).toString('hex');
   fs.writeFileSync(SECRET_FILE, secret, { mode: 0o600 });
   return secret;
@@ -143,7 +146,9 @@ app.post('/api/login/admin', (req, res) => {
   const b = Buffer.from(ADMIN_PASSWORD);
 
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-    return res.status(401).json({ error: '관리자 비밀번호가 올바르지 않습니다.' });
+    return res.status(401).json({
+      error: '관리자 비밀번호가 올바르지 않습니다.'
+    });
   }
 
   req.session.user = { role: 'admin', username: 'admin' };
@@ -157,7 +162,9 @@ app.post('/api/login/visitor', async (req, res) => {
   const user = users.find(item => item.username === username);
 
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-    return res.status(401).json({ error: '아이디 또는 비밀번호가 올바르지 않습니다.' });
+    return res.status(401).json({
+      error: '아이디 또는 비밀번호가 올바르지 않습니다.'
+    });
   }
 
   req.session.user = { role: 'visitor', username };
@@ -329,11 +336,7 @@ app.use((err, req, res, next) => {
   }
 });
 
-serverStart();
-
-function serverStart() {
-  const http = require('http');
-  http.createServer(app).listen(PORT, '0.0.0.0', () => {
-    console.log(`QR CONNECT is listening on ${PORT}`);
-  });
-}
+const http = require('http');
+http.createServer(app).listen(PORT, '0.0.0.0', () => {
+  console.log(`QR CONNECT is listening on ${PORT}`);
+});
