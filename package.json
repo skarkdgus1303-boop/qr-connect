@@ -1,7 +1,9 @@
 {
-  "name": "qr-live-device-admin",
-  "version": "1.0.0",
+  "name": "qr-connect",
+  "version": "2.0.0",
   "private": true,
+  "description": "QR CONNECT visitor consent and admin analytics dashboard",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },

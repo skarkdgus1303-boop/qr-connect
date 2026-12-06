@@ -1,3 +1,36 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR CONNECT 접속</title><link rel="stylesheet" href="/style.css"></head>
-<body><main class="wrap narrow"><section class="panel visitor"><p class="eyebrow">QR CONNECT</p><h1>기기 정보 제공 안내</h1><p>이 페이지는 접속 기록을 관리자에게 전달합니다. 동의하면 아래의 제한된 정보가 전송됩니다.</p><ul><li>기기 유형(휴대폰/태블릿/컴퓨터)</li><li>운영체제 및 브라우저의 대략적인 종류</li><li>브라우저 언어</li><li>서버가 기록하는 접속 시각</li></ul><p class="notice">전화번호, IMEI, 사진, 연락처, 정확한 위치는 수집하지 않습니다. 동의하지 않으면 정보가 전송되지 않습니다.</p><button id="agree">동의하고 접속 기록 전송</button><p id="status" class="muted" aria-live="polite"></p></section></main><script src="/visit.js"></script></body></html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR CONNECT · 방문 안내</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 20% 0,#1b3154,transparent 45%),#080d18;color:#edf3ff;font:15px/1.6 system-ui,sans-serif}.panel{width:min(100%,460px);background:#111b2d;border:1px solid #2a3953;border-radius:23px;padding:30px;box-shadow:0 25px 70px #0007}.logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#58d9d1,#5d83ff);color:#071321;font-size:26px;font-weight:900}.eyebrow{color:#55d9cf;font-size:11px;letter-spacing:2px;font-weight:800;margin-top:22px}h1{font-size:26px;margin:8px 0}.muted{color:#a0aec3}.info{background:#0b1423;border:1px solid #273650;border-radius:14px;padding:16px;margin:20px 0}.info strong{display:block;margin-bottom:7px}.info ul{padding-left:20px;margin:7px 0;color:#aebbd0}.check{display:flex;gap:10px;align-items:flex-start;margin:20px 0;color:#c8d4e7;font-size:13px}.check input{margin-top:5px;accent-color:#63a8ff;width:17px;height:17px}button{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gradient(135deg,#397be8,#685de8);color:white;font-size:15px;font-weight:700;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.notice{font-size:11px;color:#7f8ea5;margin-top:16px;text-align:center}.result{text-align:center;padding:12px 0}.hidden{display:none}
+</style></head>
+<body><main class="panel"><div class="logo">⌁</div><div class="eyebrow">QR CONNECT</div><h1>방문 정보 안내</h1><p class="muted">이 페이지는 QR CONNECT 방문 확인 페이지입니다.</p>
+<div class="info"><strong>수집 항목 및 이용 목적</strong><ul><li>기기 종류(모바일 또는 PC)</li><li>브라우저가 제공하는 운영체제 및 브라우저 정보</li><li>브라우저 언어 및 화면 크기</li><li>접속 시각</li></ul><span class="muted" style="font-size:12px">방문 통계 및 서비스 운영 확인 목적으로만 사용됩니다. 정확한 휴대폰 모델, 전화번호, 위치, 연락처, 사진 등은 수집하지 않습니다.</span></div>
+<label class="check"><input id="agree" type="checkbox"><span>수집 항목과 이용 목적을 확인했으며, 위 정보의 전송에 동의합니다.</span></label>
+<button id="send" disabled>동의하고 방문 등록하기</button><p class="notice">동의하지 않으면 정보가 전송되지 않습니다.</p>
+<div id="result" class="result hidden"><h2>방문 등록 완료</h2><p class="muted">동의해 주셔서 감사합니다. 이 페이지를 닫으셔도 됩니다.</p></div>
+</main>
+<script>
+const agree=document.getElementById('agree'),send=document.getElementById('send'),result=document.getElementById('result');
+agree.addEventListener('change',()=>send.disabled=!agree.checked);
+function deviceInfo(){
+ const ua=navigator.userAgent||'';
+ const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+ let os='기타';
+ if(/Windows/i.test(ua))os='Windows';else if(/Android/i.test(ua))os='Android';else if(/iPhone|iPad|iPod/i.test(ua))os='iOS';else if(/Mac OS/i.test(ua))os='macOS';else if(/Linux/i.test(ua))os='Linux';
+ let browser='기타';
+ if(/Edg\//i.test(ua))browser='Edge';else if(/OPR\//i.test(ua))browser='Opera';else if(/SamsungBrowser/i.test(ua))browser='Samsung Internet';else if(/Chrome\//i.test(ua))browser='Chrome';else if(/Firefox\//i.test(ua))browser='Firefox';else if(/Safari\//i.test(ua))browser='Safari';
+ return {device:isMobile?'모바일':'PC',os,browser,language:navigator.language||'알 수 없음',screen:`${screen.width}×${screen.height}`};
+}
+send.addEventListener('click',async()=>{
+ if(!agree.checked)return;
+ send.disabled=true;send.textContent='등록 중...';
+ try{
+  const response=await fetch('/api/consent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consent:true,device:deviceInfo()})});
+  if(!response.ok)throw new Error('등록에 실패했습니다.');
+  document.querySelector('.info').classList.add('hidden');document.querySelector('.check').classList.add('hidden');document.querySelector('.notice').classList.add('hidden');send.classList.add('hidden');result.classList.remove('hidden');
+ }catch(e){send.disabled=false;send.textContent='다시 시도하기';alert(e.message)}
+});
+</script></body></html>
