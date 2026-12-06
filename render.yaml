@@ -1,3 +1,4 @@
+
 services:
   - type: web
     name: qr-connect
@@ -5,3 +6,7 @@ services:
     plan: free
     buildCommand: npm install
     startCommand: npm start
+    disk:
+      name: qr-data
+      mountPath: /var/data
+      sizeGB: 1
