@@ -1,1 +1,152 @@
-*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#eef2ff;font:16px/1.55 system-ui,-apple-system,sans-serif}.wrap{max-width:1000px;margin:0 auto;padding:28px 18px 60px}.narrow{max-width:620px;padding-top:8vh}header,.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:16px}header{margin:8px 0 26px}h1{font-size:clamp(30px,6vw,44px);margin:0;letter-spacing:-1px}h2{margin:0 0 8px;font-size:21px}.eyebrow{color:#8da5ff;font-size:11px;letter-spacing:2px;font-weight:800;margin:0 0 6px}.muted{color:#aab4ce}.live{color:#7df0b0;border:1px solid #286b4d;border-radius:30px;padding:6px 12px;font-size:12px}.panel{background:#151d32;border:1px solid #2a3652;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 12px 30px #0002}label{display:block;margin:16px 0 8px;color:#bdc8df}input{display:block;width:100%;padding:13px;margin-top:7px;border-radius:10px;border:1px solid #425171;background:#0d1425;color:white;font-size:16px}button{border:0;border-radius:10px;padding:12px 17px;background:#7894ff;color:#10172a;font-weight:800;cursor:pointer;margin-top:10px}button.secondary{background:#293653;color:#eaf0ff}button.danger{background:#5b2d3a;color:#ffdce4}.qrbox{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:16px}.qrbox img{width:210px;height:210px;background:white;border-radius:12px;padding:8px}.qrbox a{color:#a9bcff;overflow-wrap:anywhere}.count{margin:18px 0}.count strong{font-size:32px;margin-right:8px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #2b3854;font-size:14px}th{color:#aab8d8;font-weight:600}.visitor h1{font-size:30px;margin:0 0 14px}.visitor li{margin:7px 0}.notice{background:#202d49;border-radius:10px;padding:12px;color:#c9d5f0;font-size:14px} [hidden]{display:none!important}@media(max-width:600px){.panel{padding:17px}.sectionhead{align-items:flex-start;flex-direction:column}}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #071426;
+  color: #eaf2ff;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  width: min(900px, 92%);
+  margin: 50px auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.brand {
+  color: #55aaff;
+  font-size: 32px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.header p {
+  color: #9db2ce;
+}
+
+.panel {
+  background: #10233c;
+  border: 1px solid #254363;
+  border-radius: 15px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 25px #0003;
+}
+
+h1, h2 {
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin: 15px 0 7px;
+  color: #c6d9f2;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #345575;
+  border-radius: 8px;
+  background: #08182b;
+  color: white;
+  margin-bottom: 12px;
+}
+
+button, .download-link {
+  display: inline-block;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #2385e8;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  margin: 5px 5px 5px 0;
+}
+
+button:hover, .download-link:hover {
+  background: #126bc4;
+}
+
+button.secondary {
+  background: #405875;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.file-list {
+  display: grid;
+  gap: 12px;
+}
+
+.file-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid #345575;
+  border-radius: 10px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.file-info span,
+.file-item p {
+  display: block;
+  color: #9db2ce;
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.message {
+  color: #78bdff;
+  min-height: 20px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  text-align: center;
+  color: #66819e;
+  padding: 25px;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    margin: 20px auto;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .section-header,
+  .file-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .brand {
+    font-size: 26px;
+  }
+}
