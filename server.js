@@ -74,3 +74,6 @@ const originalEmit = io.emit.bind(io);
 io.emit = (event, data) => event === 'new-visit' ? io.to('admins').emit(event, data) : originalEmit(event, data);
 
 server.listen(PORT, '0.0.0.0', () => console.log(`Listening on ${PORT}`));
+app.get('/visit', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'visit.html'));
+});
