@@ -86,14 +86,18 @@ app.use(session({
 
 function requireLogin(req, res, next) {
   if (!req.session.user) {
-    return res.status(401).json({ error: '로그인이 필요합니다.' });
+    return res.status(401).json({
+      error: '로그인이 필요합니다.'
+    });
   }
   next();
 }
 
 function requireAdmin(req, res, next) {
   if (!req.session.user || req.session.user.role !== 'admin') {
-    return res.status(403).json({ error: '관리자 권한이 필요합니다.' });
+    return res.status(403).json({
+      error: '관리자 권한이 필요합니다.'
+    });
   }
   next();
 }
@@ -138,8 +142,9 @@ app.get('/admin.html', (req, res) => {
   res.redirect('/admin');
 });
 
+// 관리자 로그인
 app.post('/api/login/admin', (req, res) => {
-  const password = String(req.body?.password || '');
+  const password = String(req.body?.password ?? '');
 
   const a = Buffer.from(password);
   const b = Buffer.from(ADMIN_PASSWORD);
@@ -150,30 +155,58 @@ app.post('/api/login/admin', (req, res) => {
     });
   }
 
-  req.session.user = { role: 'admin', username: 'admin' };
+  req.session.user = {
+    role: 'admin',
+    username: 'admin'
+  };
+
   res.json({ ok: true, role: 'admin' });
 });
 
+// 방문자 로그인
 app.post('/api/login/visitor', async (req, res) => {
-  const username = String(req.body?.username || '').trim();
-  const password = String(req.body?.password || '');
+  try {
+    // trim() 사용 금지: 공백도 아이디의 일부
+    const username = String(req.body?.username ?? '');
+    const password = String(req.body?.password ?? '');
 
-  const user = users.find(item => item.username === username);
+    if (username.length === 0) {
+      return res.status(400).json({
+        error: '아이디를 입력하세요.'
+      });
+    }
 
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-    return res.status(401).json({
-      error: '아이디 또는 비밀번호가 올바르지 않습니다.'
+    const user = users.find(item => item.username === username);
+
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      return res.status(401).json({
+        error: '아이디 또는 비밀번호가 올바르지 않습니다.'
+      });
+    }
+
+    req.session.user = {
+      role: 'visitor',
+      username
+    };
+
+    res.json({ ok: true, role: 'visitor' });
+
+  } catch (error) {
+    console.error('방문자 로그인 오류:', error);
+    res.status(500).json({
+      error: '로그인 중 서버 오류가 발생했습니다.'
     });
   }
-
-  req.session.user = { role: 'visitor', username };
-  res.json({ ok: true, role: 'visitor' });
 });
 
+// 로그인 상태 확인
 app.get('/api/auth/me', (req, res) => {
-  res.json({ user: req.session.user || null });
+  res.json({
+    user: req.session.user || null
+  });
 });
 
+// 로그아웃
 app.post('/api/logout', (req, res) => {
   req.session.destroy(() => {
     res.clearCookie('qrconnect.sid');
@@ -181,6 +214,7 @@ app.post('/api/logout', (req, res) => {
   });
 });
 
+// 파일 목록
 app.get('/api/files', requireLogin, (req, res) => {
   res.json(files.map(file => ({
     id: file.id,
@@ -190,23 +224,29 @@ app.get('/api/files', requireLogin, (req, res) => {
   })));
 });
 
+// 파일 다운로드
 app.get('/api/files/:id/download', requireLogin, (req, res) => {
   const file = files.find(item => item.id === req.params.id);
 
   if (!file) {
-    return res.status(404).json({ error: '파일을 찾을 수 없습니다.' });
+    return res.status(404).json({
+      error: '파일을 찾을 수 없습니다.'
+    });
   }
 
   const filePath = path.join(UPLOAD_DIR, file.storageName);
 
   if (!fs.existsSync(filePath)) {
-    return res.status(404).json({ error: '저장된 파일이 없습니다.' });
+    return res.status(404).json({
+      error: '저장된 파일이 없습니다.'
+    });
   }
 
   res.download(filePath, file.name);
 });
 
-app.post('/api/admin/files', requireAdmin, (req, res, next) => {
+// 파일 업로드
+app.post('/api/admin/files', requireAdmin, (req, res) => {
   upload.single('file')(req, res, err => {
     if (err) {
       return res.status(400).json({
@@ -217,43 +257,66 @@ app.post('/api/admin/files', requireAdmin, (req, res, next) => {
     }
 
     if (!req.file) {
-      return res.status(400).json({ error: '파일을 선택하세요.' });
+      return res.status(400).json({
+        error: '파일을 선택하세요.'
+      });
     }
 
-    const item = {
-      id: crypto.randomUUID(),
-      name: safeName(req.file.originalname),
-      storageName: req.file.filename,
-      size: req.file.size,
-      uploadedAt: new Date().toISOString()
-    };
+    try {
+      const item = {
+        id: crypto.randomUUID(),
+        name: safeName(req.file.originalname),
+        storageName: req.file.filename,
+        size: req.file.size,
+        uploadedAt: new Date().toISOString()
+      };
 
-    files.push(item);
-    saveFiles();
-    res.json({ ok: true, file: item });
+      files.push(item);
+      saveFiles();
+
+      res.json({ ok: true, file: item });
+
+    } catch (error) {
+      console.error('파일 저장 오류:', error);
+      res.status(500).json({
+        error: '파일 정보 저장에 실패했습니다.'
+      });
+    }
   });
 });
 
+// 파일 삭제
 app.delete('/api/admin/files/:id', requireAdmin, (req, res) => {
   const index = files.findIndex(item => item.id === req.params.id);
 
   if (index === -1) {
-    return res.status(404).json({ error: '파일을 찾을 수 없습니다.' });
+    return res.status(404).json({
+      error: '파일을 찾을 수 없습니다.'
+    });
   }
 
   const file = files[index];
   const filePath = path.join(UPLOAD_DIR, file.storageName);
 
-  if (fs.existsSync(filePath)) {
-    fs.unlinkSync(filePath);
+  try {
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+
+    files.splice(index, 1);
+    saveFiles();
+
+    res.json({ ok: true });
+
+  } catch (error) {
+    console.error('파일 삭제 오류:', error);
+    res.status(500).json({
+      error: '파일 삭제에 실패했습니다.'
+    });
   }
-
-  files.splice(index, 1);
-  saveFiles();
-
-  res.json({ ok: true });
 });
 
+// 방문자 계정 목록
 app.get('/api/admin/users', requireAdmin, (req, res) => {
   res.json(users.map(user => ({
     username: user.username,
@@ -261,77 +324,162 @@ app.get('/api/admin/users', requireAdmin, (req, res) => {
   })));
 });
 
+// 방문자 계정 생성
 app.post('/api/admin/users', requireAdmin, async (req, res) => {
-  const username = String(req.body?.username || '').trim();
-  const password = String(req.body?.password || '');
+  try {
+    // 앞뒤 공백 포함 입력값 그대로 보존
+    const username = String(req.body?.username ?? '');
+    const password = String(req.body?.password ?? '');
 
-  if (!username || [...username].length > 30) {
-    return res.status(400).json({
-      error: '아이디는 1~30자로 입력하세요.'
+    // 빈 아이디만 금지
+    if (username.length === 0) {
+      return res.status(400).json({
+        error: '아이디를 입력하세요.'
+      });
+    }
+
+    if (password.length < 8 || password.length > 128) {
+      return res.status(400).json({
+        error: '비밀번호는 8~128자로 입력하세요.'
+      });
+    }
+
+    // 원본 문자열 그대로 중복 확인
+    if (users.some(user => user.username === username)) {
+      return res.status(409).json({
+        error: '이미 존재하는 아이디입니다.'
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const newUser = {
+      username,
+      passwordHash,
+      createdAt: new Date().toISOString()
+    };
+
+    users.push(newUser);
+
+    try {
+      saveUsers();
+    } catch (error) {
+      users.pop();
+      throw error;
+    }
+
+    console.log('방문자 계정 생성:', JSON.stringify(username));
+
+    res.status(201).json({
+      ok: true,
+      message: '방문자 계정이 생성되었습니다.'
+    });
+
+  } catch (error) {
+    console.error('계정 생성 오류:', error);
+    res.status(500).json({
+      error: '계정 생성 중 서버 오류가 발생했습니다.'
     });
   }
+});
 
-  if (password.length < 8 || password.length > 128) {
-    return res.status(400).json({
-      error: '비밀번호는 8~128자로 입력하세요.'
+// 방문자 계정 수정
+// 아이디는 URL이 아닌 JSON 본문으로 전달
+app.patch('/api/admin/users', requireAdmin, async (req, res) => {
+  try {
+    const username = String(req.body?.username ?? '');
+    const password = String(req.body?.password ?? '');
+
+    const user = users.find(item => item.username === username);
+
+    if (!user) {
+      return res.status(404).json({
+        error: '사용자를 찾을 수 없습니다.'
+      });
+    }
+
+    if (password.length < 8 || password.length > 128) {
+      return res.status(400).json({
+        error: '비밀번호는 8~128자로 입력하세요.'
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const oldHash = user.passwordHash;
+
+    user.passwordHash = passwordHash;
+
+    try {
+      saveUsers();
+    } catch (error) {
+      user.passwordHash = oldHash;
+      throw error;
+    }
+
+    res.json({
+      ok: true,
+      message: '비밀번호가 변경되었습니다.'
+    });
+
+  } catch (error) {
+    console.error('계정 수정 오류:', error);
+    res.status(500).json({
+      error: '계정 수정에 실패했습니다.'
     });
   }
-
-  if (users.some(user => user.username === username)) {
-    return res.status(409).json({ error: '이미 존재하는 아이디입니다.' });
-  }
-
-  const passwordHash = await bcrypt.hash(password, 12);
-
-  users.push({
-    username,
-    passwordHash,
-    createdAt: new Date().toISOString()
-  });
-
-  saveUsers();
-  res.json({ ok: true });
 });
 
-app.patch('/api/admin/users/:username', requireAdmin, async (req, res) => {
-  const user = users.find(item => item.username === req.params.username);
+// 방문자 계정 삭제
+// 아이디는 URL이 아닌 JSON 본문으로 전달
+app.delete('/api/admin/users', requireAdmin, (req, res) => {
+  try {
+    const username = String(req.body?.username ?? '');
 
-  if (!user) {
-    return res.status(404).json({ error: '사용자를 찾을 수 없습니다.' });
-  }
+    const index = users.findIndex(
+      user => user.username === username
+    );
 
-  const password = String(req.body?.password || '');
+    if (index === -1) {
+      return res.status(404).json({
+        error: '사용자를 찾을 수 없습니다.'
+      });
+    }
 
-  if (password.length < 8 || password.length > 128) {
-    return res.status(400).json({
-      error: '비밀번호는 8~128자로 입력하세요.'
+    const removed = users.splice(index, 1);
+
+    try {
+      saveUsers();
+    } catch (error) {
+      users.splice(index, 0, ...removed);
+      throw error;
+    }
+
+    res.json({
+      ok: true,
+      message: '방문자 계정이 삭제되었습니다.'
+    });
+
+  } catch (error) {
+    console.error('계정 삭제 오류:', error);
+    res.status(500).json({
+      error: '계정 삭제에 실패했습니다.'
     });
   }
-
-  user.passwordHash = await bcrypt.hash(password, 12);
-  saveUsers();
-
-  res.json({ ok: true });
 });
 
-app.delete('/api/admin/users/:username', requireAdmin, (req, res) => {
-  const before = users.length;
-  users = users.filter(item => item.username !== req.params.username);
+// 정적 파일
+app.use(express.static(PUBLIC_DIR, {
+  index: false
+}));
 
-  if (users.length === before) {
-    return res.status(404).json({ error: '사용자를 찾을 수 없습니다.' });
-  }
-
-  saveUsers();
-  res.json({ ok: true });
-});
-
-app.use(express.static(PUBLIC_DIR, { index: false }));
-
+// 공통 오류 처리
 app.use((err, req, res, next) => {
-  console.error(err);
+  console.error('서버 오류:', err);
+
   if (!res.headersSent) {
-    res.status(500).json({ error: '서버 내부 오류가 발생했습니다.' });
+    res.status(500).json({
+      error: '서버 내부 오류가 발생했습니다.'
+    });
   }
 });
 
