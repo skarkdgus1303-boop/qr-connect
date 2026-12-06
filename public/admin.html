@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR CONNECT - 관리자</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="brand">QR CONNECT</div>
+      <p>관리자 전용 관리 화면</p>
+    </header>
+
+    <section id="loginView" class="panel">
+      <h1>관리자 로그인</h1>
+      <form id="adminLoginForm">
+        <label for="adminPassword">관리자 비밀번호</label>
+        <input id="adminPassword" type="password" required autocomplete="current-password">
+        <button type="submit">로그인</button>
+      </form>
+      <p id="loginError" class="message"></p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="panel">
+        <div class="section-header">
+          <h1>관리자 대시보드</h1>
+          <button id="logoutBtn" class="secondary">로그아웃</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>파일 업로드</h2>
+        <form id="uploadForm">
+          <input id="fileInput" type="file" required>
+          <button type="submit">파일 업로드</button>
+        </form>
+        <p id="uploadMessage" class="message"></p>
+      </div>
+
+      <div class="panel">
+        <h2>공유 파일 관리</h2>
+        <div id="fileList">불러오는 중...</div>
+      </div>
+
+      <div class="panel">
+        <h2>방문자 계정 생성</h2>
+        <form id="userForm">
+          <label for="newUsername">아이디</label>
+          <input id="newUsername" required minlength="3" maxlength="30">
+
+          <label for="newPassword">비밀번호</label>
+          <input id="newPassword" type="password" required minlength="8">
+
+          <button type="submit">계정 생성</button>
+        </form>
+        <p id="userMessage" class="message"></p>
+      </div>
+
+      <div class="panel">
+        <h2>방문자 계정 관리</h2>
+        <div id="userList">불러오는 중...</div>
+      </div>
+    </section>
+
+    <footer>QR CONNECT · ADMIN</footer>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>
