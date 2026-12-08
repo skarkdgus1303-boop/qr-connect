@@ -1,35 +1,29 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QR CONNECT - 파일 공유</title>
+  <title>File - 파일 공유</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <main class="container">
     <header class="header">
-      <div class="brand">QR CONNECT</div>
+      <div class="brand">File</div>
       <p>안전한 파일 공유 공간</p>
     </header>
-
     <section id="loginView" class="panel">
       <h1>방문자 로그인</h1>
       <p>관리자에게 받은 아이디와 비밀번호를 입력하세요.</p>
-
       <form id="loginForm">
         <label for="username">아이디</label>
         <input id="username" name="username" required autocomplete="username">
-
         <label for="password">비밀번호</label>
         <input id="password" name="password" type="password" required autocomplete="current-password">
-
         <button type="submit">로그인</button>
       </form>
       <p id="loginError" class="message"></p>
     </section>
-
     <section id="fileView" class="panel hidden">
       <div class="section-header">
         <div>
@@ -38,16 +32,11 @@
         </div>
         <button id="logoutBtn" class="secondary">로그아웃</button>
       </div>
-
-      <div id="fileList" class="file-list">
-        파일을 불러오는 중...
-      </div>
+      <div id="fileList" class="file-list">파일을 불러오는 중...</div>
       <p id="fileMessage" class="message"></p>
     </section>
-
-    <footer>QR CONNECT · PRIVATE FILE SHARING</footer>
+    <footer>File · PRIVATE FILE SHARING</footer>
   </main>
-
   <script src="/visitor.js"></script>
 </body>
 </html>

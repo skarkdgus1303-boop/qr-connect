@@ -1,4 +1,3 @@
-
 services:
   - type: web
     name: qr-connect
@@ -6,3 +5,8 @@ services:
     plan: free
     buildCommand: npm install
     startCommand: npm start
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

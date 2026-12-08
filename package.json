@@ -1,11 +1,11 @@
-
 {
-  "name": "qr-connect",
-  "version": "2.0.0",
-  "description": "QR Connect secure file sharing service",
+  "name": "file-sharing",
+  "version": "3.0.0",
+  "description": "Private file sharing with admin-managed accounts and persistent local disk storage",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/admin.js && node --check public/visitor.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
