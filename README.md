@@ -1,23 +1,49 @@
-# QR CONNECT Premium Dashboard
+# QR CONNECT
 
-## 포함 기능
-- 관리자 비밀번호 로그인 (Render 환경변수 `ADMIN_PASSWORD`, 12자 이상)
-- 실시간 방문 알림 (Socket.IO)
-- QR 코드 생성 및 PNG 저장
-- 전체/오늘/모바일/PC 방문 통계
-- 최근 7일 방문 그래프
-- 기기/브라우저 분포
-- 방문 기록 검색 및 날짜 필터
-- 동의 기반 기기 정보 기록
+관리자 파일 업로드/삭제, 방문자 로그인 및 파일 다운로드, 방문 동의 기록을 제공하는 Express 앱입니다.
+
+## 영구 저장 방식
+
+파일과 앱 데이터(파일 목록, 방문자 계정, 동의 방문 기록)는 Cloudflare R2 객체 스토리지에 저장합니다. Render 인스턴스의 임시 파일 시스템에는 업로드 중인 파일 본문이 저장되지 않으며, 완료된 파일은 R2에 보관되므로 Render 재시작/재배포 후에도 유지됩니다.
+
+## Render 환경변수
+
+Render 서비스의 **Environment**에 아래 값을 설정해야 합니다.
+
+- `ADMIN_PASSWORD`: 관리자 비밀번호(12자 이상)
+- `SESSION_SECRET`: 세션 서명용 임의의 긴 비밀값(최소 32자). 배포 후 변경하지 마세요.
+- `R2_ENDPOINT`: `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
+- `R2_ACCESS_KEY_ID`: R2 전용 API 토큰의 Access Key ID
+- `R2_SECRET_ACCESS_KEY`: R2 전용 API 토큰의 Secret Access Key
+- `R2_BUCKET`: 생성한 R2 버킷 이름
+
+Cloudflare R2에서 버킷을 만들고 해당 버킷에 대한 읽기/쓰기 권한만 가진 S3 API 토큰을 발급하세요. 비밀 키는 GitHub 코드에 넣지 말고 Render 환경변수에만 입력하세요.
+
+R2 버킷의 **Settings → CORS Policy**에 다음 정책을 추가하세요. 배포 주소가 바뀌면 `AllowedOrigins`도 실제 관리자 페이지 주소로 바꿔야 합니다.
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://qr-connect-mxki.onrender.com"],
+    "AllowedMethods": ["PUT", "GET", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+## 업로드 용량
+
+앱에서 별도의 `fileSize` 제한을 두지 않으며 브라우저가 R2로 직접 멀티파트 업로드합니다. 파일 본문이 Render 서버를 통과하지 않아 Render의 일반 업로드 요청 크기/시간 제한 영향을 줄입니다. 파일은 64 MiB 단위(최대 3개 동시 전송)로 나뉘며 큰 파일은 파트 크기를 자동으로 키웁니다. 다만 완전한 무제한은 아닙니다. R2의 객체 최대 크기(5 TiB), 계정 저장 용량/요금, 브라우저·네트워크 한계가 적용됩니다.
 
 ## 배포
-1. GitHub 저장소의 기존 `server.js`, `package.json`, `render.yaml`을 교체합니다.
-2. `public/index.html`, `public/visit.html`을 업로드합니다.
-3. Render의 `ADMIN_PASSWORD` 환경변수는 기존 값을 유지합니다 (12자 이상).
-4. Render 자동 배포가 완료되면 `https://qr-connect-mxki.onrender.com/`에 접속합니다.
 
-## 개인정보
-방문자가 안내를 확인하고 체크박스로 동의한 경우에만 브라우저가 제공하는 기기 유형, 대략적인 OS/브라우저, 언어, 화면 크기, 접속 시각을 기록합니다. 정확한 기기 모델, IMEI, 전화번호, GPS, 연락처, 사진은 수집하지 않습니다.
+GitHub 변경사항을 기본 브랜치에 반영하면 Render가 자동 배포합니다. R2 환경변수를 먼저 설정하지 않으면 서버가 보안을 위해 시작되지 않습니다. 기존 `ADMIN_PASSWORD`는 그대로 유지할 수 있습니다.
 
-## 저장 관련 주의
-기록은 최대 500건까지 `visits.json`에 저장됩니다. Render Free 인스턴스의 로컬 파일은 재배포/재시작 시 유지되지 않을 수 있습니다. 영구 보관이 필요한 경우 영속 디스크나 외부 데이터베이스가 필요합니다.
+## 주의
+
+- 업로드된 파일은 관리자 화면에서 삭제할 때 R2에서도 삭제됩니다.
+- 방문자 계정과 파일 목록은 R2에 저장됩니다.
+- 로그인 세션은 서버 재시작 후 만료될 수 있으며 다시 로그인하면 됩니다.
+- 현재 앱은 방문 동의 기록을 최대 최근 500건까지 저장합니다.
