@@ -10,8 +10,8 @@ Render 디스크는 `/var/data`에 연결되며 앱은 `DATA_DIR=/var/data`를 �
 
 ## Render 환경변수
 
-- `ADMIN_PASSWORD`: 관리자 비밀번호(12자 이상)
-- `SESSION_SECRET`: 세션 서명용 임의의 긴 비밀값(최소 32자). 배포 후 변경하지 마세요.
+- `ADMIN_PASSWORD`: 관리자 비밀번호(12자 이상). 기존 값을 유지하거나 Render에서 직접 설정합니다.
+- `SESSION_SECRET`: Render Blueprint에서 자동 생성됩니다. 직접 변경하지 마세요.
 - `DATA_DIR`: Blueprint에서 `/var/data`로 설정됩니다.
 
 ## 업로드 용량
