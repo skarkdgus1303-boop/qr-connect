@@ -1,11 +1,11 @@
 {
-  "name": "qr-connect",
-  "version": "2.1.0",
-  "description": "QR Connect secure file sharing service with persistent object storage and multipart browser uploads",
+  "name": "file-sharing",
+  "version": "2.2.0",
+  "description": "File private file sharing service with admin-managed visitor accounts and multipart uploads",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check public/admin.js"
+    "check": "node --check server.js && node --check public/admin.js && node --check public/visitor.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.850.0",
